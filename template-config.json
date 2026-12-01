@@ -1,0 +1,169 @@
+{
+  "services": {
+    "979b6c52-9553-4e80-a9dc-7a6301a3fbb2": {
+      "icon": "https://raw.githubusercontent.com/two-workspaces/honcho/main/icon.svg",
+      "name": "Honcho",
+      "deploy": {
+        "startCommand": null,
+        "healthcheckPath": "/health",
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10
+      },
+      "source": {
+        "repo": "https://github.com/two-workspaces/honcho",
+        "rootDirectory": null
+      },
+      "variables": {
+        "LLM_OPENAI_API_KEY": {
+          "defaultValue": "",
+          "description": "Required: an OpenAI key (Honcho's default models are gpt-5.4-mini and text-embedding-3-small). An OpenRouter key works too with LLM_OPENAI_BASE_URL set below.",
+          "isOptional": false
+        },
+        "LLM_OPENAI_BASE_URL": {
+          "defaultValue": "",
+          "description": "Optional: an OpenAI-compatible endpoint. For OpenRouter use https://openrouter.ai/api/v1 (models then default to openai/gpt-5.4-mini). Leave empty for OpenAI.",
+          "isOptional": true
+        },
+        "LLM_MODEL": {
+          "defaultValue": "",
+          "description": "Optional: one model name for every memory feature (deriver, summaries, dreams, chat); it must support tool calling. Empty keeps Honcho's defaults.",
+          "isOptional": true
+        },
+        "AUTH_USE_AUTH": {
+          "defaultValue": "true",
+          "description": "Requires a key on every API call. The admin key is printed in this service's deploy logs. Leave it on.",
+          "isOptional": false
+        },
+        "AUTH_JWT_SECRET": {
+          "defaultValue": "${{secret(64, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Signs API keys, including the admin key. Generated; changing it invalidates every key.",
+          "isOptional": false
+        },
+        "DB_CONNECTION_URI": {
+          "defaultValue": "postgresql+psycopg://${{Postgres.POSTGRES_USER}}:${{Postgres.POSTGRES_PASSWORD}}@${{Postgres.RAILWAY_PRIVATE_DOMAIN}}:5432/${{Postgres.POSTGRES_DB}}",
+          "description": "Postgres with pgvector over the private network; leave as is.",
+          "isOptional": false
+        },
+        "HONCHO_ROLE": {
+          "defaultValue": "api",
+          "description": "Runs the API in this service. Leave it.",
+          "isOptional": false
+        },
+        "PORT": {
+          "defaultValue": "8000",
+          "description": "Port the API listens on; the Railway domain points here.",
+          "isOptional": false
+        },
+        "RAILWAY_HEALTHCHECK_TIMEOUT_SEC": {
+          "defaultValue": "600",
+          "description": "The first boot creates the database tables before the API opens.",
+          "isOptional": false
+        }
+      },
+      "networking": {
+        "serviceDomains": {
+          "<hasDomain>:8000": {
+            "port": 8000
+          }
+        },
+        "tcpProxies": {}
+      },
+      "volumeMounts": {}
+    },
+    "c8957d40-dbe5-486f-b4c1-d41defc767bb": {
+      "icon": "https://raw.githubusercontent.com/two-workspaces/honcho/main/icon.svg",
+      "name": "Deriver",
+      "deploy": {
+        "startCommand": null,
+        "healthcheckPath": null,
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10
+      },
+      "source": {
+        "repo": "https://github.com/two-workspaces/honcho",
+        "rootDirectory": null
+      },
+      "variables": {
+        "HONCHO_ROLE": {
+          "defaultValue": "deriver",
+          "description": "Runs Honcho's background worker, which turns messages into memory. Leave it.",
+          "isOptional": false
+        },
+        "DB_CONNECTION_URI": {
+          "defaultValue": "${{Honcho.DB_CONNECTION_URI}}",
+          "description": "Same database as the API.",
+          "isOptional": false
+        },
+        "LLM_OPENAI_API_KEY": {
+          "defaultValue": "${{Honcho.LLM_OPENAI_API_KEY}}",
+          "description": "Taken from the Honcho service; set the key there.",
+          "isOptional": false
+        },
+        "LLM_OPENAI_BASE_URL": {
+          "defaultValue": "${{Honcho.LLM_OPENAI_BASE_URL}}",
+          "description": "Taken from the Honcho service.",
+          "isOptional": true
+        },
+        "LLM_MODEL": {
+          "defaultValue": "${{Honcho.LLM_MODEL}}",
+          "description": "Taken from the Honcho service.",
+          "isOptional": true
+        }
+      },
+      "networking": {
+        "serviceDomains": {},
+        "tcpProxies": {}
+      },
+      "volumeMounts": {}
+    },
+    "72f09b09-1dc5-4370-8ae2-e893728aaa9c": {
+      "icon": "https://devicons.railway.app/i/postgresql.svg",
+      "name": "Postgres",
+      "deploy": {
+        "startCommand": null,
+        "healthcheckPath": null,
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10
+      },
+      "source": {
+        "image": "pgvector/pgvector:0.8.7-pg17"
+      },
+      "variables": {
+        "POSTGRES_DB": {
+          "defaultValue": "honcho",
+          "description": "Database name",
+          "isOptional": false
+        },
+        "POSTGRES_USER": {
+          "defaultValue": "honcho",
+          "description": "Database user",
+          "isOptional": false
+        },
+        "POSTGRES_PASSWORD": {
+          "defaultValue": "${{secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Generated database password",
+          "isOptional": false
+        },
+        "PGDATA": {
+          "defaultValue": "/var/lib/postgresql/data/pgdata",
+          "description": "Data subdirectory, which keeps Postgres happy on Railway volumes",
+          "isOptional": false
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "defaultValue": "60",
+          "description": "Time for Postgres to shut down cleanly on redeploy",
+          "isOptional": false
+        }
+      },
+      "networking": {
+        "serviceDomains": {},
+        "tcpProxies": {}
+      },
+      "volumeMounts": {
+        "72f09b09-1dc5-4370-8ae2-e893728aaa9c": {
+          "mountPath": "/var/lib/postgresql/data"
+        }
+      }
+    }
+  }
+}

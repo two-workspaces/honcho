@@ -1,0 +1,7 @@
+{
+  "name": "Honcho",
+  "short_name": "Honcho Server",
+  "description": "Honcho memory server for AI agents: peers, sessions and reasoning recall",
+  "category": "AI/ML",
+  "image": "https://raw.githubusercontent.com/two-workspaces/honcho/main/icon.svg"
+}
