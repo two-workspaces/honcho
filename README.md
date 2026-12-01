@@ -58,7 +58,7 @@ The admin key reaches every workspace. For an app or a teammate, mint a narrower
 - **Database:** both services run Honcho's migrations on start under its own lock, so a new version upgrades the schema before either serves.
 - **Settings for the worker:** the Deriver takes the key, base URL and model from the Honcho service. Any other upstream setting (for example `DERIVER_WORKERS` or `DREAM_ENABLED`) goes on the service that uses it.
 - **Never crash-looping on a variable:** with no LLM key, a key the provider rejects, a too-short `AUTH_JWT_SECRET` or a database that never answers, the API serves a page saying what to fix and the worker waits, instead of restarting over and over. The deploy logs say the same.
-- **Memory:** MEMORY_PLACEHOLDER
+- **Memory:** measured on Railway with light use: the API about 330–360 MB, the Deriver about 260 MB and Postgres about 60–70 MB (Railway's figure, which includes file cache). Each fits a 0.5 GB service, with little headroom on the API; 1 GB each is comfortable.
 
 ## Why Deploy Honcho on Railway?
 
