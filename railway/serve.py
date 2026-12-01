@@ -4,6 +4,9 @@ container over IPv4 too (the deploy never went healthy that way); `--host 0.0.0.
 drop the IPv6 private network. A socket with IPV6_V6ONLY off takes both."""
 import os
 import socket
+import sys
+
+sys.path.insert(0, "/app")  # this script lives in /app/railway; Honcho's package is /app/src
 
 import uvicorn
 
