@@ -86,4 +86,7 @@ if [ "${AUTH_USE_AUTH:-false}" = true ]; then
   echo "==> Mint narrower keys with POST /v3/keys?workspace_id=... using the admin key."
 fi
 echo "==> Starting the Honcho API on port $PORT"
-exec /app/.venv/bin/fastapi run --host :: --port "$PORT" --workers "${API_WORKERS:-1}" src/main.py
+if [ "${API_WORKERS:-1}" -gt 1 ] 2>/dev/null; then
+  exec /app/.venv/bin/fastapi run --host 0.0.0.0 --port "$PORT" --workers "$API_WORKERS" src/main.py
+fi
+exec "$PY" /app/railway/serve.py
