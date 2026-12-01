@@ -4,5 +4,6 @@
   "description": "Honcho memory server for AI agents: peers, sessions and reasoning recall",
   "category": "AI/ML",
   "image": "https://raw.githubusercontent.com/two-workspaces/honcho/main/icon.svg",
-  "id": "addd6e9a-ad22-4a66-9ab3-9e9ed62cf4f5"
+  "id": "addd6e9a-ad22-4a66-9ab3-9e9ed62cf4f5",
+  "published": true
 }
