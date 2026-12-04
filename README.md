@@ -2,7 +2,7 @@
 
 [![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/new/template/honcho-server?referralCode=sLjDXb&utm_medium=integration&utm_source=button&utm_campaign=honcho)
 
-Honcho is Plastic Labs' memory server for AI agents. Your app sends it the messages of each conversation; Honcho's background worker reasons over them and builds a lasting picture of every user and agent (facts, preferences, conclusions, summaries), and your agent asks it questions in plain language ("what does this user care about?") or pulls ready-made context for its next prompt. It is the memory layer behind the Hermes Agent Honcho plugin and works with any agent through the Python and TypeScript SDKs, the REST API or MCP. It is licensed AGPL-3.0. This template runs Honcho 3.6.2 on Railway: the API, the deriver worker and Postgres with pgvector, with API keys required from the first boot.
+[Honcho](https://github.com/plastic-labs/honcho) is Plastic Labs' memory server for AI agents. Your app sends it the messages of each conversation; Honcho's background worker reasons over them and builds a lasting picture of every user and agent (facts, preferences, conclusions, summaries), and your agent asks it questions in plain language ("what does this user care about?") or pulls ready-made context for its next prompt. It is the memory layer behind the Hermes Agent Honcho plugin and works with any agent through the Python and TypeScript SDKs, the REST API or MCP. It is licensed AGPL-3.0. This template runs Honcho 3.6.2 on Railway: the API, the deriver worker and Postgres with pgvector, with API keys required from the first boot.
 
 This is a community template, not made or supported by Plastic Labs.
 
