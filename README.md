@@ -54,7 +54,7 @@ The admin key reaches every workspace. For an app or a teammate, mint a narrower
 ### Implementation Details
 
 - **Services:** Honcho (the FastAPI server, on the Railway domain), Deriver (the background worker that builds memory; no public address) and Postgres 17 with pgvector on Railway's private network. Upstream's Redis cache is optional and left out.
-- **One image, two roles:** both services build this repo, upstream's `ghcr.io/plastic-labs/honcho:v3.6.2` pinned and unmodified plus a small entrypoint; `HONCHO_ROLE` picks the API or the worker. Upstream's `:latest` has shipped broken migrations, so updates come as tested version bumps.
+- **One image, two roles:** both services build this repo, upstream's `ghcr.io/plastic-labs/honcho:v3.9.0` pinned and unmodified plus a small entrypoint; `HONCHO_ROLE` picks the API or the worker. Upstream's `:latest` has shipped broken migrations, so updates come as tested version bumps.
 - **Database:** both services run Honcho's migrations on start under its own lock, so a new version upgrades the schema before either serves.
 - **Settings for the worker:** the Deriver takes the key, base URL and model from the Honcho service. Any other upstream setting (for example `DERIVER_WORKERS` or `DREAM_ENABLED`) goes on the service that uses it.
 - **Never crash-looping on a variable:** with no LLM key, a key the provider rejects, a too-short `AUTH_JWT_SECRET` or a database that never answers, the API serves a page saying what to fix and the worker waits, instead of restarting over and over. The deploy logs say the same.
